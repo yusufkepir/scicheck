@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SciCheck — Pre-Submission Manuscript &amp; PhD Defense Reviewer Shield</title>
+  <style>
+    :root { --bg:#080d1a; --panel:#10182b; --panel2:#0b1222; --border:#233256; --text:#eef2ff; --muted:#94a3b8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:radial-gradient(circle at top,#111c38 0%,var(--bg) 68%); color:var(--text); min-height:100vh; padding:16px; }
+    .container { max-width:1180px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+    header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px 18px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,#22c55e,#0ea5e9); display:grid; place-items:center; font-weight:900; font-size:0.9rem; }
+    .brand h1 { font-size:1.12rem; font-weight:800; }
+    .brand p { font-size:0.78rem; color:var(--muted); margin-top:2px; }
+    .actions { display:flex; gap:7px; flex-wrap:wrap; }
+    button { background:#182342; color:var(--text); border:1px solid #324578; border-radius:9px; padding:7px 12px; font-size:0.78rem; font-weight:700; cursor:pointer; }
+    button.primary { background:#0284c7; border-color:#38bdf8; color:#fff; }
+    button.lang-btn { background:#0f2942; border-color:#38bdf8; color:#7dd3fc; }
+    .score-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px 18px; display:grid; grid-template-columns:1fr auto; gap:16px; align-items:center; }
+    .bar-bg { height:12px; background:#17223e; border-radius:999px; overflow:hidden; margin-top:6px; }
+    .bar-fill { height:100%; width:0%; background:linear-gradient(90deg,#facc15,#34d399,#38bdf8); transition:width 0.3s ease; }
+    .score-num { font-family:ui-monospace,monospace; font-size:1.6rem; font-weight:900; color:#34d399; }
+    .grid2 { display:grid; grid-template-columns:1.25fr 1fr; gap:14px; align-items:start; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px 16px; }
+    .card h2 { font-size:0.8rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:#93c5fd; margin-bottom:10px; }
+    .cat-title { font-size:0.78rem; font-weight:800; color:#fde68a; margin:10px 0 6px; }
+    .chk-item { display:flex; gap:9px; align-items:flex-start; background:var(--panel2); border:1px solid #1e2d50; border-radius:9px; padding:8px 10px; margin-bottom:6px; cursor:pointer; font-size:0.8rem; line-height:1.45; }
+    .chk-item input { margin-top:3px; accent-color:#34d399; }
+    .chk-item.done { opacity:0.65; border-color:#15803d; text-decoration:line-through; }
+    .qa-item { background:var(--panel2); border:1px solid #1e2d50; border-left:3px solid #38bdf8; border-radius:9px; padding:10px 12px; margin-bottom:8px; }
+    .qa-item strong { display:block; font-size:0.81rem; color:#e0f2fe; margin-bottom:4px; }
+    .qa-item p { font-size:0.77rem; line-height:1.5; color:#cbd5e1; }
+    @media (max-width:920px) { .grid2 { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">✓</div>
+        <div>
+          <h1 id="uiTitle">SciCheck — Manuscript &amp; PhD Defense Reviewer Shield</h1>
+          <p id="uiSub">Interactive Pre-Submission Checklist for Polymer &amp; Materials Science Papers + Top Reviewer Q&amp;A Response Templates</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="exportMdBtn" class="primary">📄 Export Checklist Report (.md)</button>
+        <button id="resetBtn">↺ Reset</button>
+        <button id="langBtn" class="lang-btn">TR / EN</button>
+      </div>
+    </header>
+
+    <div class="score-card">
+      <div>
+        <strong id="scoreLbl" style="font-size:0.9rem;">Submission Readiness Score</strong>
+        <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+      </div>
+      <div class="score-num" id="scoreNum">0%</div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2 id="uiChkHdr">Pre-Submission Scientific Rigor Checklist</h2>
+        <div id="checklistHost"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="uiQaHdr">Top Reviewer / PhD Jury Questions &amp; Model Answers</h2>
+        <div id="qaHost"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lang = 'en';
+    const CHECKS = [
+      { catEn:'1. Experimental & Statistical Rigor', catTr:'1. Deneysel & İstatistiksel Sağlamlık', items:[
+        { id:'c1', en:'All mechanical/thermal tests report replicate count (n ≥ 3–5) with Mean ± SD error bars.', tr:'Tüm mekanik/termal testlerde tekrar sayısı (n ≥ 3–5) ve Ortalama ± SS hata çubukları verildi.' },
+        { id:'c2', en:'Statistical significance (t-test / ANOVA p-values) verified before claiming "significant improvement".', tr:'"Anlamlı artış" iddiasından önce istatistiksel anlamlılık (t-test / ANOVA p-değeri) doğrulandı.' },
+        { id:'c3', en:'Hygroscopic polymers (PA6, PLA, PET) pre-drying temperature, time, and vacuum conditions are stated.', tr:'Higroskopik polimerlerin (PA6, PLA, PET) ön kurutma sıcaklığı, süresi ve vakum koşulları yazıldı.' },
+        { id:'c4', en:'Exact extrusion/molding temperature profile, screw RPM, and fiber length/diameter are reported.', tr:'Ekstrüzyon/enjeksiyon sıcaklık profili, vida hızı (RPM) ve fiber boy/çap bilgileri raporlandı.' }
+      ]},
+      { catEn:'2. Characterization Reporting (DSC, DMA, FTIR, SEM)', catTr:'2. Karakterizasyon Raporlaması (DSC, DMA, FTIR, SEM)', items:[
+        { id:'c5', en:'DSC plots clearly display Endo/Exo direction arrow, heating rate (β), atmosphere (N₂), and 2nd heating scan.', tr:'DSC grafiklerinde Endo/Exo yön oku, ısıtma hızı (β), atmosfer (N₂) ve 2. ısıtma eğrisi açıkça belirtildi.' },
+        { id:'c6', en:'Crystallinity (Xc%) accounts for polymer weight fraction (w_p) in filled composites and cites ΔHm°.', tr:'Kristallik (Xc%) hesabında dolgu oranı (w_p) düşüldü ve referans ΔHm° kaynağı verildi.' },
+        { id:'c7', en:'DMA explicitly states Tg convention (E\' onset vs. E\'\' max vs. tan δ max), frequency (1 Hz), and clamp mode.', tr:'DMA\'da hangi Tg yönteminin (E\' onset / E\'\' / tan δ), frekansın (1 Hz) ve test modunun kullanıldığı yazıldı.' },
+        { id:'c8', en:'FTIR plots use reversed 4000 → 500 cm⁻¹ axis; quantitative ratios (Carbonyl Index) use Absorbance (not %T).', tr:'FTIR ters 4000 → 500 cm⁻¹ ekseninde; nicel pik oranları (Karbonil İndeksi) %T yerine Absorbans ile hesaplandı.' },
+        { id:'c9', en:'SEM micrographs include crisp scale bars, accelerating voltage (kV), and arrows marking pull-out / fracture modes.', tr:'SEM mikrograflarında net ölçek çubuğu, voltaj (kV) ve pull-out/kırılma modlarını gösteren oklar mevcut.' }
+      ]},
+      { catEn:'3. SCI Journal Figure & Writing Quality', catTr:'3. SCI Dergi Grafik & Yazım Kalitesi', items:[
+        { id:'c10', en:'All figures exported at ≥300 DPI PNG or vector SVG with readable axis fonts and colorblind-safe palettes.', tr:'Tüm grafikler ≥300 DPI PNG veya vektör SVG formatında, okunaklı fontlarla ve renk körlüğü dostu paletle hazırlandı.' },
+        { id:'c11', en:'Quantitative comparisons in Abstract & Conclusions match exact numbers in Tables and Figures.', tr:'Özet (Abstract) ve Sonuç bölümündeki sayısal değerler Tablo ve Şekillerle birebir örtüşüyor.' }
+      ]}
+    ];
+
+    const QAS = [
+      { enQ:'Why did Tg from DMA differ from DSC by 10–15 °C?', trQ:'DMA\'daki Tg neden DSC\'den 10–15 °C farklı çıktı?',
+        enA:'DMA measures mechanical relaxation under cyclic frequency (e.g., 1 Hz), which is kinetically frequency-dependent and far more sensitive to segmental mobility than calorimetric heat-capacity steps in DSC. Moreover, Tg(tan δ) naturally sits above Tg(E\'\') and Tg(DSC).',
+        trA:'DMA dinamik bir frekans (ör. 1 Hz) altında mekanik gevşemeyi ölçer ve zincir hareketliliğine DSC\'deki ısı kapasitesi basamağından çok daha duyarlıdır. Ayrıca Tg(tan δ) fiziksel olarak her zaman Tg(E\'\') ve Tg(DSC)\'nin üzerinde çıkar.' },
+      { enQ:'How do you prove chemical reaction occurred vs. physical mixing?', trQ:'Kimyasal bağlanmanın fiziksel karışımdan farkını nasıl kanıtlıyorsunuz?',
+        enA:'Combine multi-technique evidence: (1) FTIR reduction of free anhydride (~1780 cm⁻¹) + emergence of cyclic imide (~1705/1770 cm⁻¹) & Si–O–Si (~1050 cm⁻¹), (2) SEM shift from bare fiber pull-out to matrix-coated fiber breakage + PA6 droplet refinement, and (3) DMA suppression of tan δ (lower Adhesion A) + higher rubbery E\'.',
+        trA:'Çoklu karakterizasyonla doğruluyoruz: (1) FTIR\'da serbest MA (~1780 cm⁻¹) azalması + siklik imid (~1705/1770 cm⁻¹) ve Si–O–Si (~1050 cm⁻¹) oluşumu, (2) SEM\'de çıplak pull-out yerine matris kaplı fiber kopması ve PA6 küçülmesi, (3) DMA\'da tan δ düşüşü (düşük A parametresi) ve kauçuksu E\' artışı.' },
+      { enQ:'Why did tensile strength slightly dip when adding POE-g-MA elastomer?', trQ:'POE-g-MA ekleyince çekme dayanımı neden hafifçe düştü?',
+        enA:'This reflects the classic stiffness-vs.-toughness trade-off: low-modulus elastomeric POE-g-MA slightly dilutes rigid load-bearing volume, slightly lowering modulus/UTS while dramatically boosting impact toughness via core-shell cavitation and ductile matrix shear yielding.',
+        trA:'Bu, klasik rijitlik–tokluk dengesidir: düşük modüllü elastomerik POE-g-MA rijit matris hacmini hafifçe seyreltirken çekirdek-kabuk kavitasyonu ve sünek kayma akması sayesinde darbe tokluğunu katbekat artırır.' }
+    ];
+
+    let checked = JSON.parse(localStorage.getItem('scicheck_state') || '{}');
+
+    function render() {
+      const tr = lang === 'tr';
+      document.getElementById('uiTitle').textContent = tr ? 'SciCheck — Makale & Doktora Savunması Hakem Ön-Kontrolü' : 'SciCheck — Manuscript & PhD Defense Reviewer Shield';
+      document.getElementById('uiSub').textContent = tr ? 'Polimer ve Malzeme Bilimi Makaleleri İçin İnteraktif Kontrol Listesi + Hakem Soru-Cevap Şablonları' : 'Interactive Pre-Submission Checklist for Polymer & Materials Science Papers + Top Reviewer Q&A Response Templates';
+      document.getElementById('scoreLbl').textContent = tr ? 'Gönderim / Savunma Hazırlık Skoru' : 'Submission Readiness Score';
+      document.getElementById('uiChkHdr').textContent = tr ? 'Gönderim Öncesi Bilimsel Kontrol Listesi' : 'Pre-Submission Scientific Rigor Checklist';
+      document.getElementById('uiQaHdr').textContent = tr ? 'En Sık Sorulan Hakem / Jüri Soruları ve Örnek Cevaplar' : 'Top Reviewer / PhD Jury Questions & Model Answers';
+      document.getElementById('langBtn').textContent = tr ? 'EN / TR' : 'TR / EN';
+
+      let total = 0, done = 0;
+      document.getElementById('checklistHost').innerHTML = CHECKS.map(g => {
+        const itemsHtml = g.items.map(it => {
+          total++; if (checked[it.id]) done++;
+          return `<label class="chk-item ${checked[it.id] ? 'done' : ''}"><input type="checkbox" data-id="${it.id}" ${checked[it.id] ? 'checked' : ''} /><span>${tr ? it.tr : it.en}</span></label>`;
+        }).join('');
+        return `<div class="cat-title">${tr ? g.catTr : g.catEn}</div>${itemsHtml}`;
+      }).join('');
+
+      const pct = Math.round((done / Math.max(1, total)) * 100);
+      document.getElementById('barFill').style.width = pct + '%';
+      document.getElementById('scoreNum').textContent = pct + '%';
+
+      document.querySelectorAll('#checklistHost input').forEach(inp => {
+        inp.addEventListener('change', e => {
+          checked[e.target.dataset.id] = e.target.checked;
+          localStorage.setItem('scicheck_state', JSON.stringify(checked));
+          render();
+        });
+      });
+
+      document.getElementById('qaHost').innerHTML = QAS.map(q => `
+        <div class="qa-item"><strong>Q: ${tr ? q.trQ : q.enQ}</strong><p>${tr ? q.trA : q.enA}</p></div>
+      `).join('');
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', () => { checked = {}; localStorage.removeItem('scicheck_state'); render(); });
+    document.getElementById('langBtn').addEventListener('click', () => { lang = lang === 'en' ? 'tr' : 'en'; render(); });
+    document.getElementById('exportMdBtn').addEventListener('click', () => {
+      const lines = ['# SciCheck Manuscript Readiness Report\n'];
+      CHECKS.forEach(g => {
+        lines.push(`## ${g.catEn}`);
+        g.items.forEach(it => lines.push(`- [${checked[it.id] ? 'x' : ' '}] ${it.en}`));
+        lines.push('');
+      });
+      const a = document.createElement('a'); a.download = `scicheck-report-${Date.now()}.md`;
+      a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/markdown' })); a.click();
+    });
+    render();
+  </script>
+</body>
+</html>
